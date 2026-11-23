@@ -34,18 +34,24 @@ class UserViewSet(viewsets.ModelViewSet):
     """CRUD пользователей (админ видит всех, обычный юзер — только себя)."""
     queryset = User.objects.all()
     serializer_class = UserSerializer
+    permission_classes = [permissions.IsAdminUser]
 
-    def get_queryset(self):
-        if self.request.user.is_staff:
-            return User.objects.all()
-        return User.objects.filter(pk=self.request.user.pk)
+    # def get_queryset(self):
+    #     if self.request.user.is_staff:
+    #         return User.objects.all()
+    #     return User.objects.filter(pk=self.request.user.pk)
 
 
 class RoomViewSet(viewsets.ModelViewSet):
     """CRUD номеров: список, детально, создание, редактирование, удаление."""
     queryset = Room.objects.all()
     serializer_class = RoomSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    # permission_classes = [permissions.IsAuthenticated]
+
+    def get_permissions(self):
+        if self.action in ('list', 'retrieve'):
+            return [permissions.AllowAny()]
+        return [permissions.IsAuthenticated()]
 
 
 class BookingViewSet(viewsets.ModelViewSet):
@@ -53,7 +59,6 @@ class BookingViewSet(viewsets.ModelViewSet):
 
     serializer_class = BookingSerializer
     permission_classes = [permissions.IsAuthenticated, IsOwnerOrAdmin]
-    # нужно для корректной генерации Swagger-схемы
     queryset = Booking.objects.select_related("user", "room")
 
     def get_queryset(self):

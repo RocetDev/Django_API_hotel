@@ -20,7 +20,6 @@ class UserSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "created_time", "updated_time"]
 
     def create(self, validated_data):
-        # password нельзя писать напрямую: хэшируем через set_password
         password = validated_data.pop("password", None)
         user = User(**validated_data)
         if password:
