@@ -5,6 +5,7 @@ from rest_framework.response import Response
 from .models import Room, Booking
 from .serializers import UserSerializer, RegisterSerializer, RoomSerializer, BookingSerializer
 from .permissions import IsOwnerOrAdmin
+from rest_framework.permissions import IsAdminUser
 
 User = get_user_model()
 
@@ -51,14 +52,14 @@ class RoomViewSet(viewsets.ModelViewSet):
     def get_permissions(self):
         if self.action in ('list', 'retrieve'):
             return [permissions.AllowAny()]
-        return [permissions.IsAuthenticated()]
+        return [permissions.IsAuthenticated(), IsAdminUser()]
 
 
 class BookingViewSet(viewsets.ModelViewSet):
     """Брони: юзер видит/меняет свои, админ — все."""
 
     serializer_class = BookingSerializer
-    permission_classes = [permissions.IsAuthenticated, IsOwnerOrAdmin]
+    # permission_classes = [permissions.IsAuthenticated]
     queryset = Booking.objects.select_related("user", "room")
 
     def get_queryset(self):
@@ -71,3 +72,8 @@ class BookingViewSet(viewsets.ModelViewSet):
         # отмена брони: не удаляем запись, а ставим статус "Отменена"
         instance.status = "cancelled"
         instance.save()
+
+    def get_permissions(self):
+        if self.action in ("update", "partial_update"):
+            return [permissions.IsAdminUser()]
+        return [permissions.IsAuthenticated()]

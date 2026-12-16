@@ -15,6 +15,7 @@ class UserSerializer(serializers.ModelSerializer):
             "id", "username", "password",
             "first_name", "last_name", "middle_name",
             "age", "bio",
+            "is_staff",
             "created_time", "updated_time",
         ]
         read_only_fields = ["id", "created_time", "updated_time"]
@@ -91,7 +92,11 @@ class BookingSerializer(serializers.ModelSerializer):
             "check_in", "check_out", "nights", "final_price", "status",
             "created_time", "updated_time",
         ]
-        read_only_fields = ["id", "final_price", "status", "created_time", "updated_time"]
+        read_only_fields = ["id", "final_price", "created_time", "updated_time"]
+
+    def create(self, validated_data):
+        validated_data['status'] = "pending_payment"
+        return super().create(validated_data)
 
     def get_nights(self, obj) -> int:
         return (obj.check_out - obj.check_in).days

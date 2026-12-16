@@ -62,12 +62,3 @@ curl -X POST localhost:8000/api/auth/token/ -H "Content-Type: application/json" 
 # запрос с токеном
 curl localhost:8000/api/rooms/ -H "Authorization: Bearer <ACCESS>"
 ```
-
-## Особенности
-- **3 связанные таблицы**: `hotel_api.User` ← `Booking` → `Room`
-- **JWT обязателен** на всех эндпоинтах, кроме регистрации и получения токена
-- **Пагинация** всех list-endpoints (PageNumberPagination, 10 на страницу, `?page=2`)
-- **Swagger** с кнопкой **Authorize**: вставить `access` токен → авторизованные запросы из браузера
-- Бронь при `DELETE` не удаляется, а получает статус `cancelled` (отмена бронирования)
-- `final_price` считается автоматически: цена номера × кол-во ночей, с проверкой пересечения дат
-- Модели наследуют `created_time`/`updated_time` от абстрактного `TimeStampedModel`
