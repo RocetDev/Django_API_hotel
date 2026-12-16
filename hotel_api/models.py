@@ -1,3 +1,5 @@
+from django.conf import settings
+from django.contrib.auth.models import AbstractUser
 from django.db import models
 
 from .choices import ROOM_TYPE, STATUS, BOOKING_STATUS
@@ -11,17 +13,19 @@ class TimeStampedModel(models.Model):
         abstract = True
 
 
-class User(TimeStampedModel):
+class User(TimeStampedModel, AbstractUser):
+
+    middle_name = models.CharField(max_length=100, null=True, blank=True, verbose_name="Отчество")
+    age = models.PositiveIntegerField(null=True, blank=True, verbose_name="Возраст")
+    bio = models.CharField(max_length=500, null=True, blank=True, verbose_name="Био")
+
     class Meta:
         verbose_name = "Пользователь"
         verbose_name_plural = "Пользователи"
         ordering = ["last_name", "first_name"]
 
-    first_name = models.CharField(max_length=100, verbose_name="Имя")
-    last_name = models.CharField(max_length=100, verbose_name="Фамилия")
-    middle_name = models.CharField(max_length=100, null=True, blank=True, verbose_name="Отчество")
-    age = models.PositiveIntegerField(verbose_name="Возраст")
-    bio = models.CharField(max_length=500, null=True, blank=True, verbose_name="Био")
+    def __str__(self):
+        return self.get_full_name() or self.username
 
 
 class Room(TimeStampedModel):
@@ -54,7 +58,8 @@ class Booking(TimeStampedModel):
         ordering = ["-created_time"]
 
     user = models.ForeignKey(
-        User, on_delete=models.CASCADE, related_name="bookings", verbose_name="Пользователь",
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="bookings",
+        verbose_name="Пользователь",
     )
     room = models.ForeignKey(
         Room, on_delete=models.CASCADE, related_name="bookings", verbose_name="Комната",
